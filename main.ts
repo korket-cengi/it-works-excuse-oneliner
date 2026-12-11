@@ -13,13 +13,19 @@ import { join } from "node:path";
 const EXCUSE =
   "It works on my machine because my hosts file points prod at localhost — the server, the database, and the entire demo audience are all just me.";
 
+// Gate: count UTF-8 code points, not UTF-16 code units. A character
+// outside the BMP (emoji, some accents) is one character in the gate's
+// 1-200 count but two units in String.length; counting code units would
+// reject a valid line or, worse, accept a line over the limit.
+const charCount = [...EXCUSE].length;
+
 if (
-  EXCUSE.length < 1 ||
-  EXCUSE.length > 200 ||
+  charCount < 1 ||
+  charCount > 200 ||
   EXCUSE.trim().length === 0 ||
   EXCUSE.includes("\n")
 ) {
-  throw new Error(`excuse is ${EXCUSE.length} chars, outside the 1-200 single-line gate`);
+  throw new Error(`excuse is ${charCount} chars, outside the 1-200 single-line gate`);
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
